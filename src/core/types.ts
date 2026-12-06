@@ -16,4 +16,37 @@ export type Parameters = Record<string, InputValue>
 export type Role = 'operator' | 'reviewer' | 'reader'
 export type Snapshot = { id: string; at: string; scenario: string; parameters: Parameters; inputs: string[]; result: Result }
 export type Handoff = { runId: string; at: string; note: string }
-export type State = { items: Item[]; runs: Snapshot[]; handoffs: Handoff[]; role: Role }
+
+export type HalfId = 'upper' | 'lower'
+export type TeamRef = { id: string; name: string; group: string }
+export type Semifinal = { id: string; half: HalfId; label: string; teamA: TeamRef; teamB: TeamRef }
+export type SheetStatus = 'synced' | 'offline'
+export type ScoreSheet = {
+  id: string
+  tieId: string
+  winnerId: string
+  games: string
+  source: string
+  at: string
+  status: SheetStatus
+  late: boolean
+}
+export type Ruling = { tieId: string; winnerId: string; at: string; note: string; evidenceIds: string[] }
+export type WarmupSlot = { teamId: string; start: number; length: number; touch: boolean }
+export type WarmupSetting = { tieId: string; primaryTeamId: string; touchMinutes: number }
+export type WarmupPlan = WarmupSetting & { window: number; slots: WarmupSlot[] }
+export type SheetDraft = { id: string; tieId: string; winnerId: string; games: string; source: string }
+export type KnockoutState = {
+  semifinals: Semifinal[]
+  sheets: ScoreSheet[]
+  pendingIds: string[]
+  rulings: Record<string, Ruling>
+  warmup: WarmupSetting
+}
+export type State = {
+  items: Item[]
+  runs: Snapshot[]
+  handoffs: Handoff[]
+  role: Role
+  knockout: KnockoutState
+}

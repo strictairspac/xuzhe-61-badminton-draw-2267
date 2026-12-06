@@ -1,14 +1,31 @@
 import { meta } from './workspace'
-import type { State } from './types'
+import { seedKnockout } from '../domain/knockout'
+import type { KnockoutState, State } from './types'
 
 const key = meta.slug + ':workspace:v1'
+
+function isKnockout(value: unknown): value is KnockoutState {
+  if (!value || typeof value !== 'object') return false
+  const data = value as Record<string, unknown>
+  return (
+    Array.isArray(data.semifinals)
+    && Array.isArray(data.sheets)
+    && Array.isArray(data.pendingIds)
+    && typeof data.rulings === 'object'
+    && data.rulings !== null
+    && typeof data.warmup === 'object'
+    && data.warmup !== null
+  )
+}
 
 export function readState(): State | undefined {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? 'null')
     if (!data || !Array.isArray(data.items) || !Array.isArray(data.runs) || !Array.isArray(data.handoffs)) return
     if (!['operator', 'reviewer', 'reader'].includes(data.role)) return
-    return data
+    // 旧版本快照没有淘汰赛数据，补一份初始状态，保持刷新后的兼容。
+    data.knockout = isKnockout(data.knockout) ? data.knockout : seedKnockout()
+    return data as State
   } catch {
     return undefined
   }
